@@ -1,0 +1,78 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #F7F6F2;
+    color: #141418;
+    overflow-x: hidden;
+  }
+
+  html.dark body {
+    background-color: #0B0B0E;
+    color: #F4F3EF;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono-nums {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes floatUpHeart {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.6) rotate(-8deg);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(-28px) scale(1.15) rotate(6deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-160px) scale(0.9) rotate(-10deg);
+  }
+}
+
+.animate-float-heart {
+  animation: floatUpHeart 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-disc {
+  animation: spinSlow 6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-spin-disc,
+  .animate-float-heart {
+    animation: none;
+  }
+}

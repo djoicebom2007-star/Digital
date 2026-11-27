@@ -1,0 +1,254 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public profile for a member or church administrator without PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "accountType": { "type": "string", "enum": ["member", "church"] },
+        "churchId": { "type": "string", "maxLength": 128 },
+        "bio": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "photoURL", "accountType", "churchId", "bio", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII for a user account.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "updatedAt"]
+    },
+    "Church": {
+      "title": "Church",
+      "description": "Registered church channel publishing full-length services and live broadcasts.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "handle": { "type": "string", "minLength": 2, "maxLength": 50 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "denomination": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 500 },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "coverUrl": { "type": "string", "maxLength": 500 },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "isVerifiedChurch": { "type": "boolean" },
+        "followersCount": { "type": "integer" },
+        "videosCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "handle", "city", "denomination", "description", "avatarUrl", "coverUrl", "visibility", "followersCount", "videosCount", "createdAt", "updatedAt"]
+    },
+    "ChurchVideo": {
+      "title": "ChurchVideo",
+      "description": "Full-length church service video or vertical clip.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "churchId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "churchName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "churchHandle": { "type": "string", "minLength": 2, "maxLength": 50 },
+        "churchAvatar": { "type": "string", "maxLength": 500 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "category": { "type": "string", "enum": ["Culto Completo", "Louvor", "Palavra", "Jovens", "Oração", "Estudo Bíblico"] },
+        "format": { "type": "string", "enum": ["full", "short"] },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "videoUrl": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "thumbnailUrl": { "type": "string", "maxLength": 1000 },
+        "durationSeconds": { "type": "integer" },
+        "audioTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "likesCount": { "type": "integer" },
+        "commentsCount": { "type": "integer" },
+        "savesCount": { "type": "integer" },
+        "sharesCount": { "type": "integer" },
+        "viewsCount": { "type": "integer" },
+        "chapters": { "type": "array" },
+        "hashtags": { "type": "array" },
+        "isFeatured": { "type": "boolean" },
+        "duetSourceId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "churchId", "authorId", "churchName", "churchHandle", "churchAvatar", "title", "description", "category", "format", "visibility", "videoUrl", "thumbnailUrl", "durationSeconds", "audioTitle", "likesCount", "commentsCount", "savesCount", "sharesCount", "viewsCount", "chapters", "createdAt", "updatedAt"]
+    },
+    "VideoComment": {
+      "title": "VideoComment",
+      "description": "Comment or prayer request on a church video.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "videoId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "authorAvatar": { "type": "string", "maxLength": 500 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "isPrayerRequest": { "type": "boolean" },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "videoId", "authorId", "authorName", "authorAvatar", "text", "isPrayerRequest", "visibility", "createdAt"]
+    },
+    "VideoReaction": {
+      "title": "VideoReaction",
+      "description": "Like, bookmark, or repost record by a user on a video.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "videoId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "videoId", "createdAt"]
+    },
+    "ChurchFollow": {
+      "title": "ChurchFollow",
+      "description": "User follow relationship to a church channel.",
+      "type": "object",
+      "properties": {
+        "followerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "churchId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "churchName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["followerId", "churchId", "churchName", "createdAt"]
+    },
+    "LiveStream": {
+      "title": "LiveStream",
+      "description": "TikTok-style live broadcast session for churches and community.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hostId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hostName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "hostAvatar": { "type": "string", "maxLength": 500 },
+        "churchId": { "type": "string", "maxLength": 128 },
+        "churchName": { "type": "string", "maxLength": 100 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "category": { "type": "string", "enum": ["Culto ao Vivo", "Louvor", "Oração", "Palavra", "Jovens", "Testemunho"] },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "pinnedVerse": { "type": "string", "maxLength": 240 },
+        "goalTitle": { "type": "string", "maxLength": 100 },
+        "goalTarget": { "type": "integer" },
+        "goalCurrent": { "type": "integer" },
+        "status": { "type": "string", "enum": ["live", "ended"] },
+        "viewerCount": { "type": "integer" },
+        "likesCount": { "type": "integer" },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "endedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "hostId", "hostName", "hostAvatar", "churchId", "churchName", "title", "category", "visibility", "pinnedVerse", "goalTitle", "goalTarget", "goalCurrent", "status", "viewerCount", "likesCount", "startedAt", "updatedAt"]
+    },
+    "LiveMessage": {
+      "title": "LiveMessage",
+      "description": "Live chat message, gift blessing, or prayer alert inside a live room.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "streamId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "senderAvatar": { "type": "string", "maxLength": 500 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "type": { "type": "string", "enum": ["chat", "gift", "prayer", "join"] },
+        "giftName": { "type": "string", "maxLength": 60 },
+        "giftValue": { "type": "integer" },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "streamId", "senderId", "senderName", "senderAvatar", "text", "type", "giftName", "giftValue", "visibility", "createdAt"]
+    },
+    "PlatformSettings": {
+      "title": "PlatformSettings",
+      "description": "Global platform configuration controlled by the platform owner.",
+      "type": "object",
+      "properties": {
+        "announcement": { "type": "string", "maxLength": 240 },
+        "allowMemberLive": { "type": "boolean" },
+        "allowChurchRegistration": { "type": "boolean" },
+        "maxUploadMb": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["announcement", "allowMemberLive", "allowChurchRegistration", "maxUploadMb", "updatedAt"]
+    },
+    "AnonymousPrayerRequest": {
+      "title": "AnonymousPrayerRequest",
+      "description": "Anonymous prayer request visible exclusively to the administrator of a followed church.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "churchId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "churchName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "category": { "type": "string", "enum": ["Família", "Saúde", "Direção", "Gratidão", "Libertação", "Outro"] },
+        "text": { "type": "string", "minLength": 3, "maxLength": 600 },
+        "isAnonymous": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending", "praying", "answered"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "churchId", "churchName", "category", "text", "isAnonymous", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public user profiles without PII."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Private user PII isolated to owner only."
+    },
+    "/churches/{churchId}": {
+      "schema": { "$ref": "#/entities/Church" },
+      "description": "Public church channel profiles."
+    },
+    "/videos/{videoId}": {
+      "schema": { "$ref": "#/entities/ChurchVideo" },
+      "description": "Full-length church videos and vertical clips."
+    },
+    "/videos/{videoId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/VideoComment" },
+      "description": "Comments and prayer requests on a video."
+    },
+    "/videos/{videoId}/likes/{userId}": {
+      "schema": { "$ref": "#/entities/VideoReaction" },
+      "description": "User likes on a video."
+    },
+    "/videos/{videoId}/saves/{userId}": {
+      "schema": { "$ref": "#/entities/VideoReaction" },
+      "description": "User bookmarks on a video."
+    },
+    "/follows/{followId}": {
+      "schema": { "$ref": "#/entities/ChurchFollow" },
+      "description": "Follow relationships between users and churches."
+    },
+    "/liveStreams/{streamId}": {
+      "schema": { "$ref": "#/entities/LiveStream" },
+      "description": "Active and archived live broadcasts."
+    },
+    "/liveStreams/{streamId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/LiveMessage" },
+      "description": "Live room chat messages and blessings."
+    },
+    "/platformConfig/{docId}": {
+      "schema": { "$ref": "#/entities/PlatformSettings" },
+      "description": "Global platform configuration."
+    },
+    "/churches/{churchId}/prayerRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/AnonymousPrayerRequest" },
+      "description": "Anonymous prayer requests submitted by followers, readable only by the church administrator."
+    }
+  }
+}

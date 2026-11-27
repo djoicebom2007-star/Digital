@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Mundo Didigital Djoice — Cultos Completos e Lives da Comunidade</title>
+    <meta name="description" content="Plataforma para igrejas partilharem os seus cultos completos e transmissões ao vivo interativas ao estilo TikTok." />
+    <meta property="og:title" content="Mundo Didigital Djoice — Cultos Completos e Lives da Comunidade" />
+    <meta property="og:description" content="Assiste a cultos completos, louvores e participa em lives interativas com a tua comunidade." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('altar_theme');
+          if (saved === 'light') {
+            document.documentElement.classList.remove('dark');
+          } else {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[#F7F6F2] dark:bg-[#0B0B0E] text-[#141418] dark:text-[#F4F3EF] antialiased selection:bg-[#E5A93C]/30">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

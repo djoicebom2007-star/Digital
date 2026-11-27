@@ -1,0 +1,504 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'djoicebom2007@gmail.com'
+        || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'photoURL', 'accountType', 'churchId', 'bio', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'photoURL', 'accountType', 'churchId', 'bio', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.photoURL is string && data.photoURL.size() <= 500
+        && data.accountType in ['member', 'church']
+        && data.churchId is string && data.churchId.size() <= 128
+        && data.bio is string && data.bio.size() <= 300
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPrivateInfo(data) {
+      return data.keys().hasAll(['email', 'updatedAt'])
+        && data.keys().hasOnly(['email', 'updatedAt'])
+        && data.email is string && data.email.size() <= 200
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChurch(data) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'name', 'handle', 'city', 'denomination',
+          'description', 'avatarUrl', 'coverUrl', 'visibility',
+          'followersCount', 'videosCount', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'name', 'handle', 'city', 'denomination',
+          'description', 'avatarUrl', 'coverUrl', 'visibility',
+          'status', 'isVerifiedChurch',
+          'followersCount', 'videosCount', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && data.handle is string && data.handle.size() >= 2 && data.handle.size() <= 50
+        && data.city is string && data.city.size() >= 2 && data.city.size() <= 80
+        && data.denomination is string && data.denomination.size() >= 2 && data.denomination.size() <= 80
+        && data.description is string && data.description.size() <= 500
+        && data.avatarUrl is string && data.avatarUrl.size() <= 500
+        && data.coverUrl is string && data.coverUrl.size() <= 500
+        && data.visibility == 'public'
+        && (!('status' in data) || data.status in ['active', 'suspended'])
+        && (!('isVerifiedChurch' in data) || data.isVerifiedChurch is bool)
+        && data.followersCount is int && data.followersCount >= 0
+        && data.videosCount is int && data.videosCount >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPrayerRequest(data) {
+      return data.keys().hasAll([
+          'id', 'churchId', 'churchName', 'category', 'text',
+          'isAnonymous', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'churchId', 'churchName', 'category', 'text',
+          'isAnonymous', 'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.churchId)
+        && data.churchName is string && data.churchName.size() >= 2 && data.churchName.size() <= 100
+        && data.category in ['Família', 'Saúde', 'Direção', 'Gratidão', 'Libertação', 'Outro']
+        && data.text is string && data.text.size() >= 3 && data.text.size() <= 600
+        && data.isAnonymous == true
+        && data.status in ['pending', 'praying', 'answered']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVideo(data) {
+      return data.keys().hasAll([
+          'id', 'churchId', 'authorId', 'churchName', 'churchHandle', 'churchAvatar',
+          'title', 'description', 'category', 'format', 'visibility', 'videoUrl',
+          'thumbnailUrl', 'durationSeconds', 'audioTitle', 'likesCount',
+          'commentsCount', 'savesCount', 'sharesCount', 'viewsCount', 'chapters',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'churchId', 'authorId', 'churchName', 'churchHandle', 'churchAvatar',
+          'title', 'description', 'category', 'format', 'visibility', 'videoUrl',
+          'thumbnailUrl', 'durationSeconds', 'audioTitle', 'likesCount',
+          'commentsCount', 'savesCount', 'sharesCount', 'viewsCount', 'chapters',
+          'hashtags', 'isFeatured', 'duetSourceId',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.churchId)
+        && isValidId(data.authorId)
+        && data.churchName is string && data.churchName.size() >= 2 && data.churchName.size() <= 100
+        && data.churchHandle is string && data.churchHandle.size() >= 2 && data.churchHandle.size() <= 50
+        && data.churchAvatar is string && data.churchAvatar.size() <= 500
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 140
+        && data.description is string && data.description.size() <= 1000
+        && data.category in ['Culto Completo', 'Louvor', 'Palavra', 'Jovens', 'Oração', 'Estudo Bíblico']
+        && data.format in ['full', 'short']
+        && data.visibility == 'public'
+        && data.videoUrl is string && data.videoUrl.size() >= 1 && data.videoUrl.size() <= 1000
+        && data.thumbnailUrl is string && data.thumbnailUrl.size() <= 1000
+        && data.durationSeconds is int && data.durationSeconds >= 0 && data.durationSeconds <= 86400
+        && data.audioTitle is string && data.audioTitle.size() >= 1 && data.audioTitle.size() <= 120
+        && data.likesCount is int && data.likesCount >= 0
+        && data.commentsCount is int && data.commentsCount >= 0
+        && data.savesCount is int && data.savesCount >= 0
+        && data.sharesCount is int && data.sharesCount >= 0
+        && data.viewsCount is int && data.viewsCount >= 0
+        && data.chapters is list && data.chapters.size() <= 20
+        && (data.chapters.size() == 0 || data.chapters[0] is map)
+        && (!('hashtags' in data) || (data.hashtags is list && data.hashtags.size() <= 10 && (data.hashtags.size() == 0 || data.hashtags[0] is string)))
+        && (!('isFeatured' in data) || data.isFeatured is bool)
+        && (!('duetSourceId' in data) || (data.duetSourceId is string && data.duetSourceId.size() <= 128))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidComment(data) {
+      return data.keys().hasAll([
+          'id', 'videoId', 'authorId', 'authorName', 'authorAvatar',
+          'text', 'isPrayerRequest', 'visibility', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'videoId', 'authorId', 'authorName', 'authorAvatar',
+          'text', 'isPrayerRequest', 'visibility', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.videoId)
+        && isValidId(data.authorId)
+        && data.authorId == request.auth.uid
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80
+        && data.authorAvatar is string && data.authorAvatar.size() <= 500
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 500
+        && data.isPrayerRequest is bool
+        && data.visibility == 'public'
+        && data.createdAt is timestamp;
+    }
+
+    function isValidReaction(data) {
+      return data.keys().hasAll(['userId', 'videoId', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'videoId', 'createdAt'])
+        && isValidId(data.userId)
+        && isValidId(data.videoId)
+        && data.userId == request.auth.uid
+        && data.createdAt is timestamp;
+    }
+
+    function isValidFollow(data) {
+      return data.keys().hasAll(['followerId', 'churchId', 'churchName', 'createdAt'])
+        && data.keys().hasOnly(['followerId', 'churchId', 'churchName', 'createdAt'])
+        && isValidId(data.followerId)
+        && isValidId(data.churchId)
+        && data.followerId == request.auth.uid
+        && data.churchName is string && data.churchName.size() >= 1 && data.churchName.size() <= 100
+        && data.createdAt is timestamp;
+    }
+
+    function isValidLiveStream(data) {
+      return data.keys().hasAll([
+          'id', 'hostId', 'hostName', 'hostAvatar', 'churchId', 'churchName',
+          'title', 'category', 'visibility', 'pinnedVerse', 'goalTitle',
+          'goalTarget', 'goalCurrent', 'status', 'viewerCount', 'likesCount',
+          'startedAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'hostId', 'hostName', 'hostAvatar', 'churchId', 'churchName',
+          'title', 'category', 'visibility', 'pinnedVerse', 'goalTitle',
+          'goalTarget', 'goalCurrent', 'status', 'viewerCount', 'likesCount',
+          'startedAt', 'endedAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.hostId)
+        && data.hostName is string && data.hostName.size() >= 1 && data.hostName.size() <= 100
+        && data.hostAvatar is string && data.hostAvatar.size() <= 500
+        && data.churchId is string && data.churchId.size() <= 128
+        && data.churchName is string && data.churchName.size() <= 100
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 140
+        && data.category in ['Culto ao Vivo', 'Louvor', 'Oração', 'Palavra', 'Jovens', 'Testemunho']
+        && data.visibility == 'public'
+        && data.pinnedVerse is string && data.pinnedVerse.size() <= 240
+        && data.goalTitle is string && data.goalTitle.size() <= 100
+        && data.goalTarget is int && data.goalTarget >= 1 && data.goalTarget <= 1000000
+        && data.goalCurrent is int && data.goalCurrent >= 0
+        && data.status in ['live', 'ended']
+        && data.viewerCount is int && data.viewerCount >= 0
+        && data.likesCount is int && data.likesCount >= 0
+        && data.startedAt is timestamp
+        && data.updatedAt is timestamp
+        && (!('endedAt' in data) || data.endedAt is timestamp);
+    }
+
+    function isValidLiveMessage(data) {
+      return data.keys().hasAll([
+          'id', 'streamId', 'senderId', 'senderName', 'senderAvatar',
+          'text', 'type', 'giftName', 'giftValue', 'visibility', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'streamId', 'senderId', 'senderName', 'senderAvatar',
+          'text', 'type', 'giftName', 'giftValue', 'visibility', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.streamId)
+        && isValidId(data.senderId)
+        && data.senderId == request.auth.uid
+        && data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 80
+        && data.senderAvatar is string && data.senderAvatar.size() <= 500
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 300
+        && data.type in ['chat', 'gift', 'prayer', 'join']
+        && data.giftName is string && data.giftName.size() <= 60
+        && data.giftValue is int && data.giftValue >= 0 && data.giftValue <= 100000
+        && data.visibility == 'public'
+        && data.createdAt is timestamp;
+    }
+
+    function isValidPlatformSettings(data) {
+      return data.keys().hasAll(['announcement', 'allowMemberLive', 'allowChurchRegistration', 'maxUploadMb', 'updatedAt'])
+        && data.keys().hasOnly(['announcement', 'allowMemberLive', 'allowChurchRegistration', 'maxUploadMb', 'updatedAt'])
+        && data.announcement is string && data.announcement.size() <= 240
+        && data.allowMemberLive is bool
+        && data.allowChurchRegistration is bool
+        && data.maxUploadMb is int && data.maxUploadMb >= 50 && data.maxUploadMb <= 2000
+        && data.updatedAt is timestamp;
+    }
+
+    match /test/connection {
+      allow get: if true;
+    }
+
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && adminId == request.auth.uid;
+    }
+
+    match /platformConfig/{docId} {
+      allow get: if isValidId(docId) && docId == 'settings';
+      allow create, update: if isAdmin() && isValidId(docId) && docId == 'settings'
+        && isValidPlatformSettings(incoming())
+        && incoming().updatedAt == request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow create: if isVerified() && isValidId(userId) && userId == request.auth.uid
+        && isValidUser(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(userId) && userId == request.auth.uid
+        && isValidUser(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'accountType', 'churchId', 'bio', 'updatedAt']);
+
+      match /private/{docId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(docId) && userId == request.auth.uid && docId == 'info';
+        allow create, update: if isVerified() && isValidId(userId) && isValidId(docId)
+          && userId == request.auth.uid && docId == 'info'
+          && isValidPrivateInfo(incoming())
+          && incoming().updatedAt == request.time;
+      }
+    }
+
+    match /churches/{churchId} {
+      allow get: if isValidId(churchId);
+      allow list: if resource.data.visibility == 'public';
+      allow create: if isVerified() && isValidId(churchId)
+        && isValidChurch(incoming())
+        && incoming().id == churchId
+        && incoming().ownerId == request.auth.uid
+        && incoming().followersCount == 0
+        && incoming().videosCount == 0
+        && (!('isVerifiedChurch' in incoming()) || incoming().isVerifiedChurch == false || isAdmin())
+        && (!('status' in incoming()) || incoming().status == 'active')
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(churchId)
+        && isValidChurch(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (existing().ownerId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'handle', 'city', 'denomination', 'description', 'avatarUrl', 'coverUrl', 'videosCount', 'updatedAt']))
+          || (incoming().followersCount == existing().followersCount + 1
+            && existsAfter(/databases/$(database)/documents/follows/$(request.auth.uid + '_' + churchId))
+            && incoming().diff(existing()).affectedKeys().hasOnly(['followersCount', 'updatedAt']))
+          || (existing().followersCount > 0
+            && incoming().followersCount == existing().followersCount - 1
+            && !existsAfter(/databases/$(database)/documents/follows/$(request.auth.uid + '_' + churchId))
+            && incoming().diff(existing()).affectedKeys().hasOnly(['followersCount', 'updatedAt']))
+        );
+      allow delete: if isAdmin() && isValidId(churchId);
+
+      match /prayerRequests/{requestId} {
+        allow get: if isVerified() && isValidId(churchId) && isValidId(requestId)
+          && exists(/databases/$(database)/documents/churches/$(churchId))
+          && get(/databases/$(database)/documents/churches/$(churchId)).data.ownerId == request.auth.uid;
+        allow list: if isVerified()
+          && exists(/databases/$(database)/documents/churches/$(churchId))
+          && get(/databases/$(database)/documents/churches/$(churchId)).data.ownerId == request.auth.uid;
+        allow create: if isVerified() && isValidId(churchId) && isValidId(requestId)
+          && isValidPrayerRequest(incoming())
+          && incoming().id == requestId
+          && incoming().churchId == churchId
+          && incoming().isAnonymous == true
+          && incoming().status == 'pending'
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/churches/$(churchId))
+          && exists(/databases/$(database)/documents/follows/$(request.auth.uid + '_' + churchId));
+        allow update: if isVerified() && isValidId(churchId) && isValidId(requestId)
+          && isValidPrayerRequest(incoming())
+          && exists(/databases/$(database)/documents/churches/$(churchId))
+          && get(/databases/$(database)/documents/churches/$(churchId)).data.ownerId == request.auth.uid
+          && incoming().id == existing().id
+          && incoming().churchId == existing().churchId
+          && incoming().churchName == existing().churchName
+          && incoming().category == existing().category
+          && incoming().text == existing().text
+          && incoming().isAnonymous == existing().isAnonymous
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+        allow delete: if isVerified() && isValidId(churchId) && isValidId(requestId)
+          && exists(/databases/$(database)/documents/churches/$(churchId))
+          && get(/databases/$(database)/documents/churches/$(churchId)).data.ownerId == request.auth.uid;
+      }
+    }
+
+    match /videos/{videoId} {
+      allow get: if isValidId(videoId);
+      allow list: if resource.data.visibility == 'public';
+      allow create: if isVerified() && isValidId(videoId)
+        && isValidVideo(incoming())
+        && incoming().id == videoId
+        && incoming().authorId == request.auth.uid
+        && incoming().likesCount == 0
+        && incoming().commentsCount == 0
+        && incoming().savesCount == 0
+        && incoming().sharesCount == 0
+        && incoming().viewsCount == 0
+        && (!('isFeatured' in incoming()) || incoming().isFeatured == false || isAdmin())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/churches/$(incoming().churchId))
+        && get(/databases/$(database)/documents/churches/$(incoming().churchId)).data.ownerId == request.auth.uid;
+      allow update: if isVerified() && isValidId(videoId)
+        && isValidVideo(incoming())
+        && incoming().id == existing().id
+        && incoming().churchId == existing().churchId
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (existing().authorId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'category', 'thumbnailUrl', 'audioTitle', 'chapters', 'hashtags', 'updatedAt']))
+          || (incoming().likesCount == existing().likesCount + 1
+            && existsAfter(/databases/$(database)/documents/videos/$(videoId)/likes/$(request.auth.uid))
+            && incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'updatedAt']))
+          || (existing().likesCount > 0
+            && incoming().likesCount == existing().likesCount - 1
+            && !existsAfter(/databases/$(database)/documents/videos/$(videoId)/likes/$(request.auth.uid))
+            && incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'updatedAt']))
+          || (incoming().savesCount == existing().savesCount + 1
+            && existsAfter(/databases/$(database)/documents/videos/$(videoId)/saves/$(request.auth.uid))
+            && incoming().diff(existing()).affectedKeys().hasOnly(['savesCount', 'updatedAt']))
+          || (existing().savesCount > 0
+            && incoming().savesCount == existing().savesCount - 1
+            && !existsAfter(/databases/$(database)/documents/videos/$(videoId)/saves/$(request.auth.uid))
+            && incoming().diff(existing()).affectedKeys().hasOnly(['savesCount', 'updatedAt']))
+          || (incoming().commentsCount == existing().commentsCount + 1
+            && incoming().diff(existing()).affectedKeys().hasOnly(['commentsCount', 'updatedAt']))
+          || (incoming().sharesCount == existing().sharesCount + 1
+            && incoming().diff(existing()).affectedKeys().hasOnly(['sharesCount', 'updatedAt']))
+        );
+      allow delete: if isVerified() && isValidId(videoId) && (existing().authorId == request.auth.uid || isAdmin());
+
+      match /comments/{commentId} {
+        allow get: if isValidId(videoId) && isValidId(commentId);
+        allow list: if resource.data.visibility == 'public';
+        allow create: if isVerified() && isValidId(videoId) && isValidId(commentId)
+          && isValidComment(incoming())
+          && incoming().id == commentId
+          && incoming().videoId == videoId
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/videos/$(videoId));
+        allow delete: if isVerified() && isValidId(videoId) && isValidId(commentId)
+          && (existing().authorId == request.auth.uid || isAdmin());
+      }
+
+      match /likes/{userId} {
+        allow get: if isSignedIn() && isValidId(videoId) && isValidId(userId) && userId == request.auth.uid;
+        allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+        allow create: if isVerified() && isValidId(videoId) && isValidId(userId)
+          && userId == request.auth.uid
+          && isValidReaction(incoming())
+          && incoming().videoId == videoId
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/videos/$(videoId));
+        allow delete: if isVerified() && isValidId(videoId) && isValidId(userId) && userId == request.auth.uid;
+      }
+
+      match /saves/{userId} {
+        allow get: if isSignedIn() && isValidId(videoId) && isValidId(userId) && userId == request.auth.uid;
+        allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+        allow create: if isVerified() && isValidId(videoId) && isValidId(userId)
+          && userId == request.auth.uid
+          && isValidReaction(incoming())
+          && incoming().videoId == videoId
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/videos/$(videoId));
+        allow delete: if isVerified() && isValidId(videoId) && isValidId(userId) && userId == request.auth.uid;
+      }
+    }
+
+    match /follows/{followId} {
+      allow get: if isSignedIn() && isValidId(followId) && existing().followerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.followerId == request.auth.uid;
+      allow create: if isVerified() && isValidId(followId)
+        && isValidFollow(incoming())
+        && followId == request.auth.uid + '_' + incoming().churchId
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/churches/$(incoming().churchId));
+      allow delete: if isVerified() && isValidId(followId) && existing().followerId == request.auth.uid;
+    }
+
+    match /liveStreams/{streamId} {
+      allow get: if isValidId(streamId);
+      allow list: if resource.data.visibility == 'public';
+      allow create: if isVerified() && isValidId(streamId)
+        && isValidLiveStream(incoming())
+        && incoming().id == streamId
+        && incoming().hostId == request.auth.uid
+        && incoming().status == 'live'
+        && incoming().viewerCount >= 1
+        && incoming().likesCount == 0
+        && incoming().goalCurrent == 0
+        && incoming().startedAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(streamId)
+        && isValidLiveStream(incoming())
+        && (existing().status != 'ended' || isAdmin())
+        && incoming().id == existing().id
+        && incoming().hostId == existing().hostId
+        && incoming().startedAt == existing().startedAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (existing().hostId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'pinnedVerse', 'goalTitle', 'goalTarget', 'status', 'endedAt', 'viewerCount', 'updatedAt']))
+          || (incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'goalCurrent', 'viewerCount', 'updatedAt'])
+            && incoming().likesCount >= existing().likesCount
+            && incoming().goalCurrent >= existing().goalCurrent)
+        );
+
+      match /messages/{messageId} {
+        allow get: if isValidId(streamId) && isValidId(messageId);
+        allow list: if resource.data.visibility == 'public';
+        allow create: if isVerified() && isValidId(streamId) && isValidId(messageId)
+          && isValidLiveMessage(incoming())
+          && incoming().id == messageId
+          && incoming().streamId == streamId
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/liveStreams/$(streamId));
+      }
+    }
+  }
+}

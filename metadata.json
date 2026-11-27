@@ -1,0 +1,6 @@
+{
+  "name": "Altar",
+  "description": "Plataforma para igrejas partilharem cultos e vídeos completos com transmissões ao vivo interativas ao estilo TikTok.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
